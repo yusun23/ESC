@@ -1,6 +1,8 @@
-# ESC — Sensorless Brushless Motor Controller
+# ESC — Sensorless Brushless Motor Controller (Version 1 Prototype)
 
 A custom electronic speed controller (ESC) for a three-phase brushless (BLDC) motor. I designed the PCB, which has an ATmega328P, three IR2101 half-bridge gate drivers and six N-channel MOSFETs, and wrote register-level firmware that commutates the motor **without position sensors** by detecting back-EMF zero crossings with the microcontroller's analog comparator. The throttle is a standard RC servo pulse, here generated from a joystick.
+
+> **Version 1 prototype:** the first revision of the board and firmware, built to prove that sensorless commutation works on a custom power stage.
 
 **Solo project:** I did the circuit design, PCB layout (Altium Designer), firmware, assembly and bench testing.
 
@@ -49,17 +51,30 @@ A stopped sensorless motor produces no back-EMF, so the firmware first **aligns*
 
 - A 15 ms hardware watchdog resets the chip if the firmware ever hangs.
 
+## Joystick test controller
+
+To bench-test the ESC without an RC transmitter, I wrote a second sketch for an Arduino Nano ([`firmware/Joystick_Control/`](firmware/Joystick_Control/)). It turns an analog thumbstick into a standard 50 Hz RC servo pulse (1000–2000 µs) on pin D3, which connects to the ESC's throttle input.
+
+- **Safe power-up:** the stick's center position is measured at startup. The sketch holds 0 % throttle, blinking the LED, until the stick is released and steady, then holds 0 % for 1 s so the ESC arms.
+- **Forward-only mapping** with a dead zone around center, since the ESC spins one direction. Releasing the stick stops the motor.
+- **Throttle slew limit:** throttle rises at most 0 → 100 % in 0.8 s but drops instantly.
+- **Kill switch:** pressing the joystick button locks throttle at 0 %. It only unlocks when the stick is back at center.
+- An adjustable maximum-throttle limit for early testing, and serial debug output.
+
 ## Repository structure
 
 ```
 ESC/
-├── firmware/ESC_Prototype/   ATmega328P firmware (Arduino IDE + MiniCore, flashed over ISP)
-├── hardware/                 Altium schematic and PCB layout
-└── images/                   Photos of the board and the motor test
+├── firmware/ESC_Prototype/     ESC firmware for the ATmega328P (Arduino IDE + MiniCore, flashed over ISP)
+├── firmware/Joystick_Control/  Arduino Nano sketch that turns a joystick into an RC throttle signal
+├── hardware/                   Altium schematic and PCB layout
+└── images/                     Photos of the board and the motor test
 ```
 
 ### Building the firmware
 Open `firmware/ESC_Prototype/ESC_Prototype.ino` in the Arduino IDE with the [MiniCore](https://github.com/MCUdude/MiniCore) board package. Select **ATmega328P, internal 8 MHz, no bootloader**, and upload with an ISP programmer while the motor power is disconnected.
+
+For the test controller, open `firmware/Joystick_Control/Joystick_Control.ino`, select **Arduino Nano**, and upload normally. Wire Nano D3 to the ESC's throttle input (PB0), and connect the Nano's ground to the ESC's ground.
 
 ## Skills demonstrated
 
@@ -67,4 +82,4 @@ Power electronics (three-phase MOSFET bridge, bootstrap gate drive) · sensorles
 
 ## Status and credits
 
-This is a **bench prototype**. It has no overcurrent or over-temperature protection yet, so it is tested at low duty cycle from a current-limited supply. The forced start-up ramp and direct-comparator commutation are adapted from [Simple Circuit's Arduino BLDC controller](https://simple-circuit.com/arduino-brushless-dc-motor-controller/). Here they are adapted for this PCB.
+This is the **version 1 bench prototype**. It has no overcurrent or over-temperature protection yet, so it is tested at low duty cycle from a current-limited supply. The forced start-up ramp and direct-comparator commutation are adapted from [Simple Circuit's Arduino BLDC controller](https://simple-circuit.com/arduino-brushless-dc-motor-controller/). Here they are adapted for this PCB.
