@@ -2,6 +2,8 @@
 
 A custom electronic speed controller (ESC) for a three-phase brushless (BLDC) motor. I designed the PCB, which has an ATmega328P, three IR2101 half-bridge gate drivers and six N-channel MOSFETs, and wrote register-level firmware that commutates the motor **without position sensors** by detecting back-EMF zero crossings with the microcontroller's analog comparator. The throttle is a standard RC servo pulse, here generated from a joystick.
 
+**Solo project:** I did the circuit design, PCB layout (Altium Designer), firmware, assembly and bench testing.
+
 <p align="center">
   <img src="images/ESC_Board.jpg" width="48%" alt="Assembled ESC board wired to the motor phases and ISP programmer">
   <img src="images/ESC_Motor_Test.jpg" width="35%" alt="Joystick controlling the brushless motor through the ESC">
